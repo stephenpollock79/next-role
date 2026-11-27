@@ -46,6 +46,19 @@ that has ended (`stage` closed, g1_rejected or g2_rejected).
 database tool (`ArtifactData`). The board's URL comes from the scheduled task's prompt or the project's
 instructions; if neither gives one, stop and say so.
 
+**Run from a chat, hand it to the morning task.** Prep reads the CV and letter the user sent (Word files kept in
+the record, PDFs in the file store) and the pack drafts, which needs `ArtifactData` reading to local files. A
+chat session doesn't have it, and the other database tools pass every document through the conversation, which
+corrupts files this size. So if `ArtifactData` isn't available (ToolSearch `select:ArtifactData` finds
+nothing), prep nothing and write nothing. Instead start the user's Next Role morning part 2 scheduled task (the
+one whose prompt runs next-role-shortlist, next-role-apply-pack and next-role-interview-prep) with the
+scheduled-task tools, and give that one run a note: "This run only: skip next-role-shortlist and
+next-role-apply-pack, and write no run records. Run next-role-interview-prep for:" then the role lines (id,
+#ref, title, company), the meeting (id, title, date) when it is one round, and the user's request word for word
+(for example "cheat sheet for #N"). Tell the user it has started and the advice appears in about 5 to 10
+minutes. No such task, or no scheduled-task tools: say so and stop. Summarising an interview material the user
+attached in the chat is the exception: it needs no board files, so do it in the chat.
+
 | What | Where on the board |
 | --- | --- |
 | Board rules (where each fact goes, Keep it short, the words to use, meetings and tasks) | `profile/brief` — read it first; it binds every write |

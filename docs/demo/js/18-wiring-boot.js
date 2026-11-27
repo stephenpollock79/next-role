@@ -747,8 +747,16 @@ function spBuild(){
   el("wkpop-close").addEventListener("click",function(){ spClose(); });
   el("wkpop").addEventListener("close",function(){ if(SP.kind==="wk" && !el("wkpop").open) spClose(true); });
 }
-function spHome(){ return SP.kind==="wk"? document.querySelector('#tab-week details.rcard[data-id="'+cssq(SP.id)+'"]')
-  : document.querySelector('main details.rcard[data-id="'+cssq(SP.id)+'"]'); }
+/* The card on the page you're looking at wins (27 Nov). The same role can have a card on another, hidden page, and that
+   copy can be out of date (a Shortlist card left over after the role moved to To apply), so the panel showed the
+   wrong stage: "Queued for research" and no CV tab on a role that was ready to apply. Visible page first, then any
+   visible page, then anywhere. */
+function spHome(){
+  var q='details.rcard[data-id="'+cssq(SP.id)+'"]';
+  if(SP.kind==="wk") return document.querySelector('#tab-week '+q);
+  var cur=(typeof tab!=="undefined" && tab)? el("tab-"+tab) : null;
+  return (cur && !cur.hidden && cur.querySelector(q)) || document.querySelector('main section:not([hidden]) '+q) || document.querySelector('main '+q);
+}
 /* A meeting or task opened from inside a role's panel (2 Oct): the panel stays as it is underneath, and comes
    back when the pop-up closes. */
 var SP_BACK=null;

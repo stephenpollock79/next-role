@@ -21,6 +21,18 @@ pass all read it.
 board with the artifact database tool (`ArtifactData`). The board's URL comes from the scheduled task's
 prompt or the project's instructions; if neither gives one, stop and say so.
 
+**Run from a chat, hand it to the morning task.** This skill moves Word files to and from the board (the
+templates, the packs, the versions the user sent), which needs `ArtifactData` reading to and writing from local
+files. A chat session doesn't have it, and the other database tools pass every document through the
+conversation, which corrupts files this size. So if `ArtifactData` isn't available (ToolSearch
+`select:ArtifactData` finds nothing), build nothing and write nothing. Instead start the user's Next Role
+morning part 2 scheduled task (the one whose prompt runs next-role-shortlist, next-role-apply-pack and
+next-role-interview-prep) with the scheduled-task tools, and give that one run a note: "This run only: skip
+next-role-shortlist and next-role-interview-prep, and write no run records. Run next-role-apply-pack for these
+roles only:" then one line per role (id, #ref, title, company), plus the user's revision notes word for word
+on a revision. Tell the user it has started and the CV appears on the card in about 5 to 10 minutes. No such
+task, or no scheduled-task tools: say so and stop.
+
 | What | Where on the board |
 | --- | --- |
 | Board rules (where each fact goes, Keep it short, the words to use) | `profile/brief` — read it first, every run; it binds every write |
@@ -62,8 +74,9 @@ gets one (section 2b), whether or not it needs a pack. For a role getting a pack
 pack can use it.
 
 **Revisions happen only on demand in chat** ("revise the pack for #N: …"), with the user's notes in the
-message. The scheduled run never revises. If the role already has a `final`, say so before revising:
-the user has probably finished it themselves.
+message. The scheduled run never revises on its own; it revises only when its run note asks for it, carrying
+the user's notes from a chat (see "Run from a chat"). If the role already has a `final`, say so before
+revising: the user has probably finished it themselves (from a chat, say so before starting the task).
 
 ## 2. Read what the role needs
 

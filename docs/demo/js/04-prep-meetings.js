@@ -139,7 +139,7 @@ function applyCard(r){
   var why = ready? ('The CV is ready'+((p.cvChanges||[]).length? ' \u2014 '+p.cvChanges.length+' CV changes' : "")+
       ((p.gaps||[]).length? ', <b style="color:var(--warn);font-weight:500">'+p.gaps.length+' gap'+(p.gaps.length===1?"":"s")+' to check</b>' : "")+
       '. Download it, finish it with Claude in Word or in a chat, apply, upload what you sent, then mark it applied.')
-    : 'The morning task builds the CV and cover letter as tracked changes. Ask Claude for it now if it cannot wait.';
+    : 'The morning task builds the CV and cover letter as tracked changes. If it can\'t wait, use Build CV pack now.';
   var summary=statusHead({label: ready? "Ready to apply" : "CV being built", cls: ready? "strong" : "mid", mine: ready, why:why,
       primary:[sbtn("prepapplied",r.id,"Mark applied","primary")],
       secondary:[sbtn("prepback",r.id,"Back to shortlist","ghost")],

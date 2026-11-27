@@ -158,10 +158,14 @@ Never touch an alert that isn't on the list, and never apply for anything or mes
 itself once the next two sweeps show the old search gone or no longer cut off: write nothing on the board.
 
 ### `build-pack` (role ids)
-Run the `next-role-apply-pack` skill for those roles.
+Run the `next-role-apply-pack` skill for those roles. From a chat (no `ArtifactData`) that skill can't move the
+Word files, so it starts the morning part 2 task for them instead, as its "Run from a chat" rule says. When the
+same request also has `interview-prep` items, start the task once with one note covering both skills and all
+their roles.
 
 ### `interview-prep` (role ids; the label names the meeting)
-Run the `next-role-interview-prep` skill for those roles ("prep the interview for #N").
+Run the `next-role-interview-prep` skill for those roles ("prep the interview for #N"). From a chat (no
+`ArtifactData`) it hands them to the morning part 2 task the same way.
 
 ### `run-limits` (`lim-<task type>`, or `lim-sweep`)
 The board lists a run here only when its last three runs all stopped early and the work left over didn't
