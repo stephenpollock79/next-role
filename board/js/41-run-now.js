@@ -3,7 +3,8 @@
    For when a role can't wait for the morning run. Each stage gets a button on the role's status line that opens a
    pop-up with a ready request to paste into a new chat in the Next Role project, like Data health's Copy for
    Claude. Nothing runs from the board itself: a skill needs a full Claude session (web, files), which a page can't
-   host. Labels say Redo when the work already exists.
+   host. Labels say Redo when the work already exists. To apply is the exception (27 Nov): the chat starts the
+   morning part 2 task for the CV step only, because only a scheduled task can move the Word files.
      Longlist  → next-role-longlist-research   (done: llAt)
      Shortlist → next-role-shortlist           (done: enrich.summary + enrich.gate2Rules), parked included
      To apply  → next-role-apply-pack          (done: packReady)
@@ -46,7 +47,20 @@ function rnRoleLine(r){ return "- "+r.id+" · "+(r.ref? "#"+r.ref+" " : "")+(r.t
 function rnIntro(skill,what){
   return "Run "+skill+" on my Next Role board"+boardRef()+" now for "+what+", then tell me what you did and anything left for me.";
 }
+/* To apply runs through the morning task (27 Nov). The CV skill moves Word files to and from the board, which only a
+   scheduled task's session can do; a chat can't. So the chat starts the morning part 2 task now, with a note that
+   limits that one run to the CV skill for these roles. */
+function rnTextPack(list,redo){
+  var lines=["Start my Next Role morning part 2 scheduled task now (the one whose prompt runs next-role-shortlist, next-role-apply-pack and next-role-interview-prep on my Next Role board"+boardRef()+"). Use the scheduled-task tools: list my scheduled tasks, find it, and run it now with this note for that one run:",
+    "",
+    "\"This run only: skip next-role-shortlist and next-role-interview-prep, and write no run records. Run next-role-apply-pack for these roles only"+(redo? ", rebuilding the CV and cover letter from scratch with what's on the board now" : "")+":"];
+  list.forEach(function(r){ lines.push(rnRoleLine(r)); });
+  lines[lines.length-1]+="\"";
+  lines.push("", "Don't build the CVs in this chat. Tell me once it has started; the CV appears on the role's card in about 5 to 10 minutes.");
+  return lines.join("\n");
+}
 function rnTextRoles(list,redo){
+  if(list[0].stage==="prep") return rnTextPack(list,redo);
   var S=RN_STAGE[list[0].stage];
   var lines=[rnIntro(S.skill, list.length===1? "this role" : "these "+list.length+" roles")];
   if(list[0].stage==="applied") lines[0]=rnIntro(S.skill,"the screen ("+(list.length===1? "prep the screen for this role" : "prep the screen for each of these roles")+")");
@@ -61,14 +75,16 @@ function rnTextRound(c,r,redo){
   lines.push("", rnRoleLine(r), "- meeting "+c.id+" · "+(c.title||"Interview")+(c.date? " · "+c.date+(c.time? " "+c.time : "") : " · not booked yet"));
   return lines.join("\n");
 }
-function rnShow(title,txt,n){
+function rnShow(title,txt,n,viaTask){
   var d=el("rn-dialog");
   if(!d){ d=document.createElement("dialog"); d.id="rn-dialog"; d.className="modal hfdlg"; d.setAttribute("aria-label","Copy for Claude");
     d.innerHTML='<div class="modal-head"><h3 id="rn-title">Copy for Claude</h3><button type="button" class="btn ghost" data-close="rn-dialog">Close</button></div><div id="rn-body"></div>';
     document.body.appendChild(d); }
   el("rn-title").textContent=title;
-  el("rn-body").innerHTML='<p class="hfi">Copy this and paste it into a <b>new chat in your Next Role project</b> in Claude. That\'s where Claude has the board and its skills; it works on '+
-    (n>1? n+" roles" : "it")+' straight away and you can watch and steer. It uses your Claude usage, the same as the morning run doing it.</p>'+
+  el("rn-body").innerHTML=(viaTask? '<p class="hfi">Copy this and paste it into a <b>new chat in your Next Role project</b> in Claude. A chat can\'t build the Word files itself, so it starts your morning task now, just for '+
+    (n>1? "these "+n+" CVs" : "this CV")+'. The CV appears on the card in about 5 to 10 minutes. It uses your Claude usage, the same as the morning run doing it.</p>'
+    : '<p class="hfi">Copy this and paste it into a <b>new chat in your Next Role project</b> in Claude. That\'s where Claude has the board and its skills; it works on '+
+    (n>1? n+" roles" : "it")+' straight away and you can watch and steer. It uses your Claude usage, the same as the morning run doing it.</p>')+
     '<textarea class="fxta" readonly rows="10"></textarea><div class="hffoot"><button type="button" class="btn primary" data-rncopy="1">Copy</button><button type="button" class="btn ghost" data-close="rn-dialog">Close</button></div>';
   d.querySelector(".fxta").value=txt;
   if(d.showModal) d.showModal(); else d.setAttribute("open","");
@@ -133,12 +149,12 @@ document.addEventListener("click",function(ev){
   ev.preventDefault(); ev.stopPropagation();
   var v=b.getAttribute("data-rn"), k=v.split(":")[0], id=v.slice(k.length+1);
   if(k==="role"){ var r=roles.find(function(x){ return x.id===id; }); if(!r || !RN_STAGE[r.stage]) return;
-    rnShow(RN_STAGE[r.stage].what+" now"+(r.ref? " · #"+r.ref : ""), rnTextRoles([r], rnDone(r)), 1); return; }
+    rnShow(RN_STAGE[r.stage].what+" now"+(r.ref? " · #"+r.ref : ""), rnTextRoles([r], rnDone(r)), 1, r.stage==="prep"); return; }
   if(k==="round"){ var c=commitments.find(function(x){ return x.id===id; }); if(!c) return; var rr=rawRoles.find(function(x){ return x.id===c.roleId; }); if(!rr) return;
     rnShow("Interview prep now · "+(c.title||"round"), rnTextRound(c,rr,rnHasObj(c.prep)), 1); return; }
   if(k==="page"){ var pg=RN_PAGES.find(function(p){ return p[0]===id; }); if(!pg) return; var list=rnWaiting(pg[1]);
     if(!list.length){ toast("Nothing here is waiting"); return; }
-    rnShow(RN_STAGE[list[0].stage].what+" now · "+list.length+(list.length===1? " role" : " roles"), rnTextRoles(list,false), list.length); return; }
+    rnShow(RN_STAGE[list[0].stage].what+" now · "+list.length+(list.length===1? " role" : " roles"), rnTextRoles(list,false), list.length, list[0].stage==="prep"); return; }
 },true);
 (function(){ var st=document.createElement("style");
   st.textContent=".rnbtn{white-space:nowrap}.pagehead .rnall{margin-left:8px}";
