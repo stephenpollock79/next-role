@@ -1,8 +1,9 @@
 "use strict";
 /* Board errors (5 Oct): caught from the first script on and kept here until 28 writes them to `errlog`, so Data
-   health can say the board itself is misbehaving. Only errors from the board's own files are kept. */
+   health can say the board itself is misbehaving. Only errors from the board's own files are kept: one with no file
+   ("Script error.", a script from another origin) is skipped, as the browser hides where it came from. */
 var NR_ERRS=[];
-window.addEventListener("error",function(ev){ try{ var f=String(ev.filename||""); if(f && !/\/js\/\d\d-/.test(f)) return;
+window.addEventListener("error",function(ev){ try{ var f=String(ev.filename||""); if(!f || !/\/js\/\d\d-/.test(f)) return;
   NR_ERRS.push({msg:String(ev.message||"Error").slice(0,200), where:(f.split("/").pop()||"").split("?")[0]+(ev.lineno? ":"+ev.lineno : "")}); if(typeof nrErrFlush==="function") nrErrFlush(); }catch(e){} });
 window.addEventListener("unhandledrejection",function(ev){ try{ var r=ev.reason, m=r && (r.message||r.code)||String(r||""); if(!r || r.code==="cancelled" || r.code==="not_granted") return;
   NR_ERRS.push({msg:("Promise: "+m).slice(0,200), where:""}); if(typeof nrErrFlush==="function") nrErrFlush(); }catch(e){} });
